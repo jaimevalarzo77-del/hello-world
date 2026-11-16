@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Centro de Ayuda RRHH</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --whatsapp: #16a34a;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 90px; }
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff; padding: 28px 16px; text-align: center;
+    }
+    header h1 { font-size: 1.5rem; margin-bottom: 6px; }
+    header p { font-size: 0.92rem; opacity: 0.92; max-width: 640px; margin: 0 auto 10px; }
+    .schedule-badge {
+      display: inline-block; background: rgba(255,255,255,0.16);
+      padding: 5px 12px; border-radius: 999px; font-size: 0.8rem;
+    }
+    .container { max-width: 780px; margin: 20px auto; padding: 0 16px; }
+    .controls {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; display: grid; gap: 12px; margin-bottom: 18px;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+    }
+    label { font-size: 0.82rem; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; }
+    select, input[type="search"] {
+      width: 100%; padding: 11px 12px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.95rem; background: #fff; color: var(--text);
+    }
+    select:focus, input:focus { outline: 2px solid var(--primary); border-color: transparent; }
+    .stats { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
+    .faq-item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      margin-bottom: 10px; overflow: hidden;
+    }
+    .faq-question {
+      width: 100%; text-align: left; background: none; border: none; padding: 15px 16px;
+      font-size: 0.96rem; font-weight: 600; color: var(--text); cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .faq-question:hover { background: #f1f5f9; }
+    .cat-tag {
+      display: inline-block; font-size: 0.72rem; font-weight: 700;
+      color: var(--primary); background: #ccfbf1; padding: 2px 8px;
+      border-radius: 6px; margin-bottom: 5px;
+    }
+    .faq-answer {
+      display: none; padding: 0 16px 16px; font-size: 0.92rem; color: var(--muted);
+      border-top: 1px solid #f1f5f9; padding-top: 12px;
+    }
+    .faq-item.open .faq-answer { display: block; }
+    .action-btn {
+      display: inline-block; margin-top: 10px; background: var(--primary); color: #fff;
+      text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+    }
+    .wa-float {
+      position: fixed; bottom: 18px; right: 18px; left: 18px; max-width: 420px; margin: 0 auto;
+      background: var(--whatsapp); color: #fff; text-align: center; text-decoration: none;
+      padding: 14px 20px; border-radius: 999px; font-weight: 700; font-size: 0.95rem;
+      box-shadow: 0 8px 20px rgba(22,163,74,0.35);
+    }
+    .empty { text-align: center; padding: 32px 16px; color: var(--muted); background: #fff; border-radius: 12px; border: 1px dashed var(--border); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Centro de Ayuda — Recursos Humanos</h1>
+    <p>Encuentra respuestas inmediatas, requisitos y enlaces directos para tus trámites laborales.</p>
+    <span class="schedule-badge">Atención presencial y chat: Lunes a viernes, 08:00 a 17:00</span>
+  </header>
+
+  <main class="container">
+    <section class="controls">
+      <div>
+        <label for="categorySelect">1. Selecciona el área o tema de consulta</label>
+        <select id="categorySelect">
+          <option value="all">Todas las categorías (30 preguntas frecuentes)</option>
+          <option value="Vacantes y Selección">1. Vacantes, Selección e Ingreso</option>
+          <option value="Certificados y Documentos">2. Certificados y Documentos Laborales</option>
+          <option value="Vacaciones y Permisos">3. Vacaciones, Permisos y Licencias</option>
+          <option value="Nómina y Beneficios">4. Nómina, Roles de Pago y Beneficios</option>
+          <option value="Bienestar y Seguridad">5. Bienestar, Salud y Seguridad Ocupacional</option>
+        </select>
+      </div>
+      <div>
+        <label for="searchInput">2. O busca por palabra clave</label>
+        <input type="search" id="searchInput" placeholder="Ej. certificado, rol de pago, vacaciones, permiso médico..." />
+      </div>
+    </section>
+
+    <div class="stats" id="resultCount">Mostrando 30 preguntas</div>
+    <div id="faqList"></div>
+  </main>
+
+  <!-- REEMPLAZA 593999999999 POR EL NÚMERO REAL DE WHATSAPP DE RRHH -->
+  <a class="wa-float" href="https://wa.me/593999999999?text=Hola%20RRHH,%20revis%C3%A9%20el%20Centro%20de%20Ayuda%20y%20necesito%20asistencia%20con%20un%20tr%C3%A1mite." target="_blank" rel="noopener">
+    ¿No encontraste tu respuesta? Escribir a RRHH por WhatsApp
+  </a>
+
+  <script>
+    const faqs = [
+      // 1. Vacantes y Selección (6)
+      { cat: "Vacantes y Selección", q: "¿Cómo puedo postular a una vacante disponible?", a: "Envía tu hoja de vida actualizada en formato PDF al correo oficial de selección indicando en el asunto el nombre del cargo al que postulas.", btnText: "Enviar hoja de vida por correo", btnUrl: "mailto:seleccion@empresa.com?subject=Postulacion%20Vacante" },
+      { cat: "Vacantes y Selección", q: "¿Puedo postular a una vacante interna si ya trabajo en la empresa?", a: "Sí, siempre que tengas al menos 6 meses en tu puesto actual. Notifica previamente a tu jefe directo y envía tu postulación interna.", btnText: "Postular como interno", btnUrl: "mailto:seleccion@empresa.com?subject=Postulacion%20Interna" },
+      { cat: "Vacantes y Selección", q: "¿Cuánto tiempo tarda el proceso de selección?", a: "La revisión de perfiles toma entre 5 y 7 días hábiles. Si avanzas a entrevista técnica, RRHH te contactará vía llamada o WhatsApp." },
+      { cat: "Vacantes y Selección", q: "¿Cómo puedo referir a un conocido para una vacante?", a: "Envía el currículum de tu referido al correo de selección mencionando tu nombre completo y área en el cuerpo del mensaje." },
+      { cat: "Vacantes y Selección", q: "¿Qué documentos necesito presentar el primer día de ingreso?", a: "Copia de cédula y papeleta de votación, certificado bancario activo, certificados de estudios/experiencia y foto tamaño carné." },
+      { cat: "Vacantes y Selección", q: "¿Reciben pasantes o practicantes preprofesionales?", a: "Sí. Debes enviar tu hoja de vida junto con la carta de solicitud emitida por tu universidad al correo de selección." },
+
+      // 2. Certificados y Documentos (6)
+      { cat: "Certificados y Documentos", q: "¿Cómo solicito un certificado laboral?", a: "Completa el formulario de solicitudes indicando tus datos y si lo necesitas con o sin sueldo. Tiempo de entrega: 24 horas hábiles.", btnText: "Abrir formulario de certificados", btnUrl: "https://forms.google.com" },
+      { cat: "Certificados y Documentos", q: "¿Cómo pido un certificado de ingresos o retenciones?", a: "Solicítalo a través del formulario de trámites administrativos. Se entrega firmado digitalmente en un plazo máximo de 48 horas hábiles." },
+      { cat: "Certificados y Documentos", q: "¿Cómo actualizo mis datos personales (dirección, teléfono o estado civil)?", a: "Notifica el cambio mediante el formulario de actualización de datos adjuntando el respaldo correspondiente (ej. planilla de servicio básico o acta)." },
+      { cat: "Certificados y Documentos", q: "¿Cómo solicito una copia de mi contrato de trabajo?", a: "Puedes requerir una copia digital escribiendo a RRHH; el envío por correo electrónico tarda hasta 24 horas hábiles." },
+      { cat: "Certificados y Documentos", q: "¿Dónde tramito el carné o credencial institucional por pérdida?", a: "Reporta la pérdida inmediatamente a RRHH para bloquear el acceso anterior y solicitar la reimpresión (tiempo de entrega: 48 horas)." },
+      { cat: "Certificados y Documentos", q: "¿Cómo registro cargas familiares (hijos o cónyuge)?", a: "Envía partida de nacimiento o certificado de matrimonio junto con la copia de cédula de tus cargas al correo de RRHH." },
+
+      // 3. Vacaciones y Permisos (6)
+      { cat: "Vacaciones y Permisos", q: "¿Con cuántos días de anticipación debo pedir vacaciones?", a: "Toda solicitud de vacaciones debe contar con la aprobación de tu jefe directo y enviarse a RRHH al menos con 15 días de anticipación.", btnText: "Solicitar vacaciones", btnUrl: "https://forms.google.com" },
+      { cat: "Vacaciones y Permisos", q: "¿Cómo consulto cuántos días de vacaciones tengo acumulados?", a: "Puedes verificar tu saldo en tu último rol de pagos o consultarlo directamente con el analista de RRHH indicando tu número de cédula." },
+      { cat: "Vacaciones y Permisos", q: "¿Cómo solicito un permiso por cita médica?", a: "Informa a tu jefe inmediato con anticipación y presenta el certificado de asistencia médica firmado dentro de las 24 horas posteriores." },
+      { cat: "Vacaciones y Permisos", q: "¿Qué hago si tengo reposo médico por enfermedad?", a: "Notifica a tu jefe y a RRHH el mismo día. Si el reposo supera los 3 días, debes tramitar la validación del certificado en el IESS." },
+      { cat: "Vacaciones y Permisos", q: "¿Cuántos días corresponden por permiso de calamidad doméstica o duelo?", a: "Corresponden 3 días hábiles remunerados por fallecimiento o enfermedad grave de familiares hasta segundo grado, presentando el respaldo." },
+      { cat: "Vacaciones y Permisos", q: "¿Cómo funciona la licencia por maternidad o paternidad?", a: "Maternidad: 12 semanas remuneradas. Paternidad: 10 días (15 en parto múltiple o cesárea). Presenta el certificado de nacido vivo en RRHH." },
+
+      // 4. Nómina y Beneficios (6)
+      { cat: "Nómina y Beneficios", q: "¿Qué fechas se realizan los pagos de quincena y fin de mes?", a: "El anticipo quincenal se acredita el día 15 y el sueldo mensual el último día hábil de cada mes." },
+      { cat: "Nómina y Beneficios", q: "¿Dónde descargo mi rol de pagos mensual?", a: "Los roles de pago se envían automáticamente a tu correo personal registrado dentro de las 48 horas posteriores al pago." },
+      { cat: "Nómina y Beneficios", q: "¿Qué hago si detecto una novedad o diferencia en mi rol de pagos?", a: "Reporta el detalle exacto por WhatsApp o correo a Nómina dentro de los 5 días posteriores al pago para su revisión y ajuste." },
+      { cat: "Nómina y Beneficios", q: "¿Cómo cambio la cuenta bancaria donde recibo mi sueldo?", a: "Envía el certificado bancario actualizado de la nueva cuenta a tu nombre antes del día 20 del mes para que aplique en ese cierre." },
+      { cat: "Nómina y Beneficios", q: "¿Cuándo se pagan el décimo tercer y décimo cuarto sueldo?", a: "Si no los tienes mensualizados, el décimo tercero se paga hasta el 24 de diciembre y el décimo cuarto hasta el 15 de agosto (Sierra/Oriente)." },
+      { cat: "Nómina y Beneficios", q: "¿Cómo solicito un anticipo extraordinario de sueldo?", a: "Las solicitudes de anticipo extraordinario se evalúan según antigüedad y capacidad de endeudamiento; ingresa tu pedido hasta el día 10." },
+
+      // 5. Bienestar y Seguridad (6)
+      { cat: "Bienestar y Seguridad", q: "¿Qué debo hacer si sufro un accidente laboral o de trayecto?", a: "Reporta de inmediato a tu supervisor y al área de Seguridad y Salud Ocupacional para activar la atención médica y el aviso al IESS dentro de las 48 horas." },
+      { cat: "Bienestar y Seguridad", q: "¿Cómo solicito reposición de uniformes o Equipo de Protección Personal (EPP)?", a: "Acércate a bodega o registra tu requerimiento en RRHH entregando el equipo deteriorado para su cambio inmediato." },
+      { cat: "Bienestar y Seguridad", q: "¿Cuándo se realizan los exámenes médicos ocupacionales periódicos?", a: "Se programan anualmente por áreas. RRHH te notificará con anticipación la fecha, hora y recomendaciones previas." },
+      { cat: "Bienestar y Seguridad", q: "¿Cómo accedo al seguro médico privado o beneficios corporativos?", a: "Al cumplir el período de prueba (90 días), RRHH te enviará el formulario de afiliación y la cartilla de prestadores médicos." },
+      { cat: "Bienestar y Seguridad", q: "¿Dónde reporto una condición insegura en mi puesto de trabajo?", a: "Comunícalo de forma inmediata al responsable de Seguridad Ocupacional o envía una foto y ubicación por el canal de WhatsApp de RRHH." },
+      { cat: "Bienestar y Seguridad", q: "¿Cómo presento una sugerencia o queja de clima laboral de forma confidencial?", a: "Puedes escribir directamente al correo de Bienestar Laboral o solicitar una reunión privada con la jefatura de RRHH." }
+    ];
+
+    const faqList = document.getElementById("faqList");
+    const categorySelect = document.getElementById("categorySelect");
+    const searchInput = document.getElementById("searchInput");
+    const resultCount = document.getElementById("resultCount");
+
+    function renderFaqs() {
+      const cat = categorySelect.value;
+      const query = searchInput.value.toLowerCase().trim();
+
+      const filtered = faqs.filter(item => {
+        const matchCat = cat === "all" || item.cat === cat;
+        const matchText = item.q.toLowerCase().includes(query) || item.a.toLowerCase().includes(query);
+        return matchCat && matchText;
+      });
+
+      resultCount.textContent = `Mostrando ${filtered.length} de ${faqs.length} preguntas`;
+
+      if (filtered.length === 0) {
+        faqList.innerHTML = `<div class="empty">No encontramos preguntas con ese término. Prueba con otra palabra o escríbenos por WhatsApp abajo.</div>`;
+        return;
+      }
+
+      faqList.innerHTML = filtered.map((item, idx) => `
+        <div class="faq-item" id="faq-${idx}">
+          <button class="faq-question" onclick="toggleFaq(${idx})">
+            <div>
+              <span class="cat-tag">${item.cat}</span><br/>
+              ${item.q}
+            </div>
+            <span>+</span>
+          </button>
+          <div class="faq-answer">
+            <p>${item.a}</p>
+            ${item.btnText ? `<a class="action-btn" href="${item.btnUrl}" target="_blank" rel="noopener">${item.btnText}</a>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleFaq(idx) {
+      document.getElementById(`faq-${idx}`).classList.toggle("open");
+    }
+
+    categorySelect.addEventListener("change", renderFaqs);
+    searchInput.addEventListener("input", renderFaqs);
+    renderFaqs();
+  </script>
+</body>
+</html>
